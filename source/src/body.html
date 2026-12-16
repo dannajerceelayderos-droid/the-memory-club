@@ -1,0 +1,58 @@
+<div id="app" data-view="outside" data-b="candy">
+<section class="view" id="outside">
+  <div class="wall" aria-hidden="true"><i class="lace"></i><img class="gf f1" src="img/fish1.webp" alt=""><img class="gf f2" src="img/fish2.webp" alt=""><img class="gf f4" src="img/fish4.webp" alt=""></div>
+  <div class="pitch">
+    <h1 aria-label="The Memory Club"><svg viewBox="0 0 560 400" aria-hidden="true">
+      <ellipse cx="150" cy="92" rx="118" ry="60" fill="#FFF09A" opacity=".85"/><ellipse cx="452" cy="226" rx="92" ry="46" fill="#F9BFD0" opacity=".9"/><ellipse cx="236" cy="336" rx="104" ry="44" fill="#BFE3F7" opacity=".95"/>
+      <g class="lt"><text x="34" y="122" font-size="150" style="font-family:'Yesteryear'" fill="#F48FAE" transform="rotate(-7 100 100)">The</text>
+      <text x="28" y="250" font-size="132" style="font-family:'Cherry Bomb One'" fill="#8FBCE6">Memory</text>
+      <path d="M452 352C540 372 560 318 512 312C470 308 470 366 520 388" fill="none" stroke="#fff" stroke-width="17" stroke-linecap="round"/><path d="M452 352C540 372 560 318 512 312C470 308 470 366 520 388" fill="none" stroke="#F48FAE" stroke-width="6" stroke-linecap="round"/>
+      <text x="150" y="372" font-size="128" style="font-family:'Cherry Bomb One'" fill="#8EDCC3">Club</text></g></svg></h1>
+    <p>A photobooth you can keep in your pocket. Pick a booth from the tin, strike your poses and print them.</p>
+    <div class="row go"><button class="big" id="enter">Start</button><span class="quiet">Your photos stay on this device.</span></div>
+    <img class="cam" src="img/digicam.webp" alt="">
+  </div>
+  <div class="tinwrap"><div class="tin" id="tin">
+    <img src="img/tin.webp" alt="" class="box">
+    <div id="pick" role="group" aria-label="Booths"></div>
+    <canvas id="mcard" width="1012" height="638" role="img"></canvas>
+    <img class="d1" src="img/bunnydoll.webp" alt=""><img class="d2" src="img/beads.webp" alt=""><img class="d3" src="img/strawberry.webp" alt=""><img class="d4" src="img/locket.webp" alt="">
+    <img class="d5" src="img/gflower.webp" alt=""><img class="d6" src="img/button.webp" alt=""><img class="d7" src="img/keys.webp" alt=""><span class="tagl t1">Pick a booth</span></div><p id="blurb" class="tagl"></p></div>
+  <button class="cred" id="cred">Photo credits</button>
+</section>
+
+<section class="view" id="inside">
+  <header class="bar"><button class="btn" id="leave">Leave booth</button><button class="btn" id="toStrip" hidden>Back to strip</button><h2 id="boothName"></h2><button class="btn" id="snd" aria-pressed="true">Sound on</button></header>
+  <div class="rig">
+    <div class="left">
+      <div class="screen" id="screen"><img class="g1" src="img/heart.webp" alt=""><img class="g2" src="img/gflower.webp" alt=""><img class="g3" src="img/gstar.webp" alt=""><img class="g4" src="img/button.webp" alt=""><div class="glass"><canvas id="view" width="640" height="480"></canvas><div id="flash"></div><div id="count" hidden aria-live="assertive"></div><div id="cue" hidden></div>
+        <div id="ask" hidden><h3 id="askT"></h3><p id="askP"></p><div class="row"><button class="btn main" id="askTry">Turn on camera</button><button class="btn" id="askUp">Use my photos</button><button class="btn" id="askCat">Try it with the cat</button></div></div>
+      </div></div>
+      <div class="deck"><div class="tray" id="tray"></div><button id="go">Start</button>
+        <div class="tools"><button class="btn" id="flip">Flip</button><button class="btn" id="mirror">Mirror</button><button class="btn" id="upload">Upload</button></div></div>
+    </div>
+    <div class="opts" id="opts"></div>
+  </div>
+</section>
+
+<section class="view" id="desk">
+  <header class="bar"><button class="btn" id="again">New photos</button><h2 class="hide-s">Decorate it</h2><button class="btn" id="toFridge">Tin case</button><button class="btn" id="save">Save</button><button class="btn main" id="print">Print</button></header>
+  <div class="work">
+    <div class="stage"><div class="chute"><img src="img/digicam.webp" alt=""></div><div class="hang" id="hang"><div class="paper" id="paper"><canvas id="strip"></canvas><canvas id="over" tabindex="0" aria-label="Your photo strip. Select a sticker, then use arrow keys to move it."></canvas></div></div><div class="hint" id="hint" hidden><span></span></div></div>
+    <div class="panel"><div class="tabs" role="tablist" id="tabs"></div><div class="pane" id="pane"></div></div>
+  </div>
+</section>
+
+<section class="view" id="fridge">
+  <header class="bar"><button class="btn" id="backDesk">Back to strip</button><h2 class="hide-s">Keepsakes</h2><button class="btn" id="fSave">Save</button><button class="btn main" id="fPrint">Print</button></header>
+  <div class="work"><div class="stage"><div class="door"><canvas id="door" width="1080" height="1350" tabindex="0" aria-label="Keepsake scene. Drag things around."></canvas></div></div>
+  <div class="panel"><div></div><div class="pane" id="fpane"></div></div></div>
+</section>
+</div>
+<dialog id="pd"><div class="pd"><div class="sheetbox"><canvas id="prev"></canvas></div><div class="side"><h2>Print your photos</h2>
+  <div><h3 class="note" style="margin:0 0 6px">Paper</h3><div class="seg" id="papers"></div></div>
+  <div id="copies"><h3 class="note" style="margin:0 0 6px">Copies on the page</h3><div class="step"><button id="less" aria-label="Fewer copies">−</button><output id="num">1</output><button id="more" aria-label="More copies">+</button></div></div>
+  <p class="note" id="pnote"></p>
+  <button class="big" id="doPrint">Print</button><div class="row"><button class="btn" id="sheetSave">Save page as image</button><button class="btn" id="pdx">Close</button></div></div></div></dialog>
+<dialog id="cd"><div class="pd one"><h2>Photo credits</h2><p>Goldfish: “Goldfish Fantail” by Pogrebnoj-Alexandroff, <a href="https://commons.wikimedia.org/wiki/File:Goldfish_Fantail.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>, background removed. Public domain goldfish by Paolo Neo, George Chernilevsky and Souravgg8. Strawberry by Joselodos.</p><p>Every other charm, tin and camera was made for The Memory Club.</p><div class="row"><button class="btn" id="cdx">Close</button></div></div></dialog>
+<input type="file" id="file" accept="image/*" multiple hidden><div id="toast" hidden role="status"></div><div id="sheet"></div>
