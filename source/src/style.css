@@ -89,13 +89,20 @@ input[type=text],select,textarea{width:100%;min-height:46px;font:inherit;font-si
 #desk,#fridge{grid-template:auto minmax(0,1fr)/1fr;height:100dvh}
 .work{display:grid;grid-template-columns:minmax(0,1fr) 420px;min-height:0}
 .stage{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
-.chute{position:relative;z-index:3;height:132px;pointer-events:none;display:grid;justify-items:center;align-items:end}.chute img{position:absolute;bottom:-12px;left:50%;margin-left:-115px;width:230px;transform:rotate(-2deg);filter:drop-shadow(0 9px 8px #4a354066)}
-.hang{padding-top:22px;position:relative;overflow:hidden;display:grid;justify-items:center;align-items:start;margin-top:-4px;touch-action:none}
+#desk .stage{--s:132px;--p:84px;background:url(img/wall.jpg) 50% 0/cover var(--metal,#f3b6c9);background-blend-mode:hard-light}
+[data-b=vintage],[data-b=cover]{--metal:#8d8b89}[data-b=seoul]{--metal:#9fc0e4}[data-b=reef]{--metal:#7fc4c8}
+.chute{position:relative;height:calc(var(--p) + 4px + var(--s)*.31);pointer-events:none;display:flex;justify-content:center}
+.plate{height:var(--p);width:calc(var(--p)*2.75);padding-top:calc(var(--p)*.1);background:url(img/plate.jpg) 0 0/100% 100%;color:#26262a;font:700 calc(var(--p)*.2)/1.22 "Quicksand",var(--ui);letter-spacing:.07em;display:flex;flex-direction:column;align-items:center;box-shadow:0 2px 4px #0006;text-shadow:0 1px 0 #ffffff70}
+.plate svg{width:calc(var(--p)*.22);fill:#26262a;margin-top:calc(var(--p)*.05)}
+.slot{position:absolute;top:calc(var(--p) + 4px);left:50%;transform:translateX(-50%);width:520px;height:var(--s)}
+.lip{position:absolute;z-index:3;pointer-events:none;left:50%;transform:translateX(-50%);top:calc(var(--p) + var(--s)*.31);height:calc(var(--s)*.42);width:300px;background:linear-gradient(#000 24%,#0000008c 46%,#00000038 70%,#0000)}
+.prop{position:absolute;pointer-events:none;filter:drop-shadow(0 9px 9px #0007)}.p1{width:min(25%,250px);left:2.5%;bottom:3%;transform:rotate(-9deg)}.p2{width:46px;left:8%;top:26%;transform:rotate(-14deg)}.p3{width:38px;right:9%;top:34%;transform:rotate(12deg)}
+.hang{z-index:2;padding-top:calc(var(--s,0px)*.16);position:relative;overflow:hidden;display:grid;justify-items:center;align-items:start;margin-top:-4px;touch-action:none}
 .hang.zoom{overflow:auto}
 .paper{position:relative;box-shadow:0 14px 30px #0007,0 2px 5px #0005;transform-origin:50% 0}
 .paper canvas{display:block;width:100%;height:100%}.paper #over{position:absolute;inset:0;touch-action:none}
 .paper.printing{animation:feed 5.2s linear both}
-@keyframes feed{0%{transform:translateY(calc(-100% - 30px))}12%{transform:translateY(-86%)}16%{transform:translateY(-86%)}30%{transform:translateY(-64%)}35%{transform:translateY(-64%)}52%{transform:translateY(-38%)}57%{transform:translateY(-38%)}74%{transform:translateY(-14%)}79%{transform:translateY(-14%)}94%{transform:translateY(1.2%)}100%{transform:none}}
+@keyframes feed{0%{transform:translateY(calc(-100% - 60px))}12%{transform:translateY(-86%)}16%{transform:translateY(-86%)}30%{transform:translateY(-64%)}35%{transform:translateY(-64%)}52%{transform:translateY(-38%)}57%{transform:translateY(-38%)}74%{transform:translateY(-14%)}79%{transform:translateY(-14%)}94%{transform:translateY(1.2%)}100%{transform:none}}
 .paper.printing canvas{animation:dev 6.2s ease-out both}@keyframes dev{0%,25%{filter:brightness(1.7) contrast(.25) saturate(0)}100%{filter:none}}
 .hint{position:absolute;left:0;right:0;bottom:12px;text-align:center;z-index:3;pointer-events:none}.hint span{background:#000b;color:#fff;border-radius:10px;padding:6px 14px;font-size:14px;display:inline-block}
 .panel{border-left:2px dashed var(--edge);background:var(--panel);color:var(--pi);display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
@@ -134,7 +141,7 @@ dialog{border:0;border-radius:22px;padding:0;background:var(--panel);color:var(-
  .opts{margin-top:12px;border-radius:18px;padding:14px;gap:14px}
  .opts .tiles{display:flex;overflow-x:auto;margin:0 -14px;padding:3px 14px;scrollbar-width:none}.opts .tile{flex:0 0 78px}
  .bar{min-height:56px;padding:6px 10px;gap:6px}.bar h2{font-size:19px}.bar .btn{padding:6px 11px;font-size:15px}
- .work{grid-template:minmax(0,1.22fr) minmax(0,1fr)/1fr}.chute{height:62px}.chute img{width:150px;margin-left:-75px;bottom:-10px}
+ .work{grid-template:minmax(0,1.22fr) minmax(0,1fr)/1fr}#desk .stage{--s:80px;--p:46px}.p1{width:24%;left:1%}.p2{width:26px;left:6%;top:38%}.p3{width:22px;right:6%;top:46%}
  #fridge .work{grid-template:minmax(0,1.7fr) minmax(0,1fr)/1fr}
  .pane{padding:14px;gap:16px}.tabs button{min-height:46px;padding:0 6px;font-size:15px}.hint{bottom:14px;right:104px}.hint span{font-size:13px;padding:5px 9px}
  .pd{grid-template-columns:1fr;padding:16px;gap:14px}.sheetbox{min-height:0;padding:12px}.sheetbox canvas{max-height:32dvh}
