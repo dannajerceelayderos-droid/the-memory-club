@@ -118,17 +118,19 @@ function drawSitters(x,W,H,pose,t=0,who=['cat']){
 /* ---------- backdrops ---------- */
 const BACK={
  none:{n:'Your room'},
- curtain:{n:'Pleated curtain',d:(x,w,h)=>pleats(x,w,h,[176,172,166],[92,88,84])},
- velvet:{n:'Red velvet',d:(x,w,h)=>pleats(x,w,h,[178,28,44],[70,6,16])},
- paper:{n:'Studio grey',d:(x,w,h)=>grad(x,w,h,['#E9E9EA','#BFC0C4'],1)},
- blue:{n:'Baby blue',d:(x,w,h)=>grad(x,w,h,['#CDE6FA','#8DBDE6'],1)},
+ curtain:{n:'Pleated curtain',sh:1,d:(x,w,h)=>cloth(x,w,h,'pleats')},
+ velvet:{n:'Red velvet',sh:1,d:(x,w,h)=>cloth(x,w,h,'velvet')},
+ blush:{n:'Pink curtain',sh:1,d:(x,w,h)=>cloth(x,w,h,'pleats','#FFB3C9',1.35)},
+ black:{n:'Black curtain',sh:1,d:(x,w,h)=>cloth(x,w,h,'pleats','#34333a')},
+ paper:{n:'Studio grey',sh:.6,d:(x,w,h)=>grad(x,w,h,['#E9E9EA','#BFC0C4'],1)},
+ blue:{n:'Baby blue',sh:.6,d:(x,w,h)=>grad(x,w,h,['#CDE6FA','#8DBDE6'],1)},
  pink:{n:'Pink hearts',d:(x,w,h)=>{x.fillStyle='#FFC3D8';x.fillRect(0,0,w,h);const s=w/9;for(let j=0;j*s*.9<h+s;j++)for(let i=0;i<11;i++){x.globalAlpha=.75;x.drawImage(raw((i+j)%3?'heartpink':'heart'),(i-.5+(j%2)*.5)*s,j*s*.9-s*.2,s*.55,s*.55)}x.globalAlpha=1}},
  sky:{n:'Cloud nine',d:(x,w,h)=>{grad(x,w,h,['#6FB9F2','#D9F0FF']);const r=rng(4);x.fillStyle='#fff';for(let i=0;i<9;i++){const X=r()*w,Y=r()*h,s=w*(.05+r()*.07);x.globalAlpha=.85;x.beginPath();for(const[a,b,c]of[[0,0,1],[1,.1,.8],[-1,.15,.75],[.4,-.5,.8],[1.7,.35,.5]]){x.moveTo(X+a*s+c*s,Y+b*s);x.arc(X+a*s,Y+b*s,c*s,0,TAU)}x.fill()}x.globalAlpha=1}},
  checks:{n:'Cherry checks',d:(x,w,h)=>{const s=w/10;for(let j=0;j*s<h;j++)for(let i=0;i<10;i++){x.fillStyle=(i+j)%2?'#FFF3D9':'#E2294B';x.fillRect(i*s,j*s,s+1,s+1)}}},
  sunset:{n:'Sunset',d:(x,w,h)=>{grad(x,w,h,['#3D2C6B','#E0527C','#FFB35C']);x.fillStyle='#FFE7A8';x.beginPath();x.arc(w*.7,h*.62,w*.09,0,TAU);x.fill()}},
- water:{n:'Deep water',d:(x,w,h,t=0)=>{grad(x,w,h,['#3650A8','#1B2468','#0B0F38']);x.save();x.globalCompositeOperation='lighter';for(let i=0;i<7;i++){const X=w*(i/6)+Math.sin(t*.4+i)*w*.04,g=x.createLinearGradient(0,0,0,h*.8);g.addColorStop(0,'rgba(120,160,240,.16)');g.addColorStop(1,'rgba(120,160,240,0)');x.fillStyle=g;x.beginPath();x.moveTo(X,0);x.lineTo(X+w*.07,0);x.lineTo(X+w*.02-w*.1,h*.8);x.lineTo(X-w*.16,h*.8);x.fill()}
-   const r=rng(9);for(let i=0;i<50;i++){x.globalAlpha=.1+r()*.35;x.fillStyle='#BFEFFF';x.beginPath();x.arc(r()*w,((r()*h-t*8*(1+i%3))%h+h)%h,w*(.0008+r()*.002),0,TAU);x.fill()}x.restore()}},
+ water:{n:'Deep water',d:(x,w,h,t=0)=>{grad(x,w,h,['#122625','#091717','#050D0E','#020607']);const g=x.createRadialGradient(w*.62,-h*.15,0,w*.62,-h*.15,h*1.05);g.addColorStop(0,'rgba(120,170,155,.2)');g.addColorStop(1,'rgba(60,120,120,0)');x.fillStyle=g;x.fillRect(0,0,w,h);for(let i=0;i<4;i++){const X=w*(.18+i*.23)+Math.sin(t*.3+i*2)*w*.03,q=x.createRadialGradient(X,h*(.3+.4*(i%2)),0,X,h*(.3+.4*(i%2)),w*.3);q.addColorStop(0,`rgba(38,66,60,${.16+.05*Math.sin(t*.5+i)})`);q.addColorStop(1,'rgba(30,70,70,0)');x.fillStyle=q;x.fillRect(0,0,w,h)}}},
 };
+function cloth(x,w,h,k,tint,lift){const im=IMG['bg-'+k],s=Math.max(w/im.width,h/im.height);x.imageSmoothingQuality='high';x.drawImage(im,(w-im.width*s)/2,(h-im.height*s)/2,im.width*s,im.height*s);if(tint){x.save();x.globalCompositeOperation='multiply';x.fillStyle=tint;x.fillRect(0,0,w,h);if(lift){x.globalCompositeOperation='screen';x.globalAlpha=lift-1;x.fillRect(0,0,w,h)}x.restore()}}
 function grad(x,w,h,cols,radial){const g=radial?x.createRadialGradient(w/2,h*.4,w*.05,w/2,h*.45,Math.max(w,h)*.75):x.createLinearGradient(0,0,0,h);cols.forEach((c,i)=>g.addColorStop(i/(cols.length-1),c));x.fillStyle=g;x.fillRect(0,0,w,h)}
 function pleats(x,w,h,a,b){const g=x.createLinearGradient(0,0,w,0),N=160;for(let i=0;i<=N;i++){const p=i/N,v=clamp(.5+.34*Math.sin(p*58+Math.sin(p*11)*2.2)+.2*Math.sin(p*133+1)+.08*Math.sin(p*300),0,1);g.addColorStop(p,`rgb(${a.map((q,k)=>Math.round(b[k]+(q-b[k])*v))})`)}x.fillStyle=g;x.fillRect(0,0,w,h);const s=x.createLinearGradient(0,0,0,h);s.addColorStop(0,'rgba(0,0,0,.28)');s.addColorStop(.3,'rgba(0,0,0,0)');s.addColorStop(1,'rgba(0,0,0,.25)');x.fillStyle=s;x.fillRect(0,0,w,h)}
 const backCache={};
@@ -140,24 +142,27 @@ const loadImg=(k,ext='webp')=>new Promise(r=>{const i=new Image();i.onload=()=>r
 let fishSp=[];
 function bakeFish(){fishSp=['fish1','fish2','fish3','fish4'].map((k,n)=>{const im=IMG[k],w=480,h=Math.round(w*im.height/im.width),c=mk(w,h),x=c.getContext('2d');x.imageSmoothingQuality='high';if(n<3){x.translate(w,0);x.scale(-1,1)}x.drawImage(im,0,0,w,h);
   const s=mk(44,44*h/w),q=s.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(c,0,0,s.width,s.height);const b=mk(w,h),z=b.getContext('2d');z.imageSmoothingQuality='high';z.drawImage(s,0,0,w,h);return[c,b]})}
-/* each arrangement: [fish, x, y, size, faces right?, nose-up angle, out of focus?, turned-away squeeze] */
+/* each fish: [kind, x, y, size, faces right?, nose-up angle, depth: 0 behind you / 1 near / 2 against the glass, turned-away squeeze, body bend] */
+const SWIM=['y1','y2','o1','p1','p2'];
 const SCHOOLS=[
- [[0,.3,.2,.5,1,.1],[1,.8,.42,.4,0,.05],[0,.2,.74,.62,1,-.12,1],[3,.76,.8,.3,0,.2],[0,.72,.1,.2,1,0]],
- [[0,.5,.34,.46,0,.04],[1,.1,.14,.5,1,-.3,1],[0,.88,.7,.4,0,.35],[0,.2,.82,.34,1,.45],[3,.66,.92,.28,0,0]],
- [[1,.24,.12,.36,1,.5,0,.8],[0,.8,.16,.44,0,-.35],[0,.1,.5,.36,1,.9,0,.75],[0,.94,.56,.36,0,.8,0,.7],[1,.5,.9,.6,1,.06]],
- [[0,.16,.3,.26,1,.08],[0,.4,.18,.24,1,.04],[0,.66,.26,.28,1,.1],[1,.86,.4,.3,1,.06],[0,.28,.88,.3,1,.02],[3,.6,.8,.32,1,.1],[0,.9,.9,.5,1,0,1]],
- [[0,.9,.3,.95,0,.06,1],[1,.26,.2,.34,1,-.15],[0,.22,.64,.4,1,.2],[3,.7,.84,.34,0,-.1]],
- [[0,.24,.5,.4,1,1.1,0,.85],[1,.78,.62,.42,0,1.0,0,.85],[0,.54,.1,.36,1,.25],[0,.6,.94,.52,0,.1,1],[2,.14,.14,.3,1,0]],
- [[1,.52,.5,.5,1,.12],[0,.14,.2,.4,1,-.5],[0,.86,.18,.34,0,-.4],[0,.1,.86,.56,1,.3,1],[3,.84,.86,.36,0,.3]],
- [[3,.3,.16,.4,0,-.1],[0,.76,.26,.5,0,.3],[1,.14,.6,.44,1,.1,1],[0,.48,.8,.44,1,.5],[0,.92,.84,.3,0,.7,0,.7]]];
+ [[2,.13,.24,.13,1,.05,0],[0,.83,.5,.12,0,-.1,0],[3,.15,.5,.25,1,.12,1,1,.05],[2,.8,.83,.29,0,.03,1,1,-.06],[4,.17,.88,.22,0,-.06,1],[3,.8,.27,.19,0,-.12,1,.9]],
+ [[0,.2,.44,.12,0,.02,0],[2,.82,.2,.13,1,.1,0],[0,.8,.4,.31,1,.62,1,1,.12],[1,.14,.78,.23,0,.12,1],[0,.16,.02,.5,0,.05,2],[1,.87,.86,.17,1,.2,1,.85]],
+ [[1,.86,.62,.13,0,0,0],[2,.14,.16,.12,0,.1,0],[3,.14,.34,.21,1,-.2,1,1,-.05],[3,.22,.66,.24,1,.22,1,.92],[4,.8,.74,.26,0,.08,1,1,.05],[2,.84,.16,.17,0,-.18,1]],
+ [[2,.1,.56,.14,1,.04,0],[2,.4,.1,.12,0,0,0],[0,.87,.46,.27,0,1.15,1,.72,.2],[0,.16,.84,.19,1,.1,1],[1,.95,.98,.5,0,.1,2],[1,.14,.2,.17,0,-.1,1,.9]],
+ [[0,.9,.3,.12,0,.06,0],[3,.1,.68,.13,1,.1,0],[2,.18,.4,.23,1,.3,1,.95,.08],[4,.82,.58,.2,0,.2,1],[3,.72,.88,.25,0,-.05,1,1,.04],[2,.84,.12,.15,0,0,1]],
+ [[2,.15,.2,.14,1,.04,0],[2,.8,.14,.12,0,.02,0],[0,.8,.68,.36,1,.55,1,1,.1],[1,.12,.52,.17,1,-.1,1],[0,.14,.8,.2,0,.3,1,.85]],
+ [[3,.88,.48,.13,0,.1,0],[0,.12,.36,.12,1,0,0],[4,.18,.2,.2,1,-.16,1],[3,.84,.22,.22,0,-.1,1,.95,.06],[2,.2,.82,.28,1,.14,1,1,.06],[3,.8,.9,.18,0,.16,1],[2,1.0,.02,.42,0,0,2]],
+ [[1,.13,.6,.13,1,.04,0],[0,.88,.7,.12,0,0,0],[1,.17,.3,.26,0,1.0,1,.75,-.18],[0,.84,.34,.22,0,.1,1,1,.05],[1,.78,.86,.2,1,.28,1,.9]]];
 let fishSeed=Math.random()*99|0;
-function oneFish(x,w,h,t,f,i,k,dx){const tmp=oneFish.c||(oneFish.c=mk(500,460)),q=tmp.getContext('2d'),[sp,fx,fy,s,right,rot,bl,sq=1]=f,r=rng(k*31+i*7+fishSeed),j1=r()-.5,j2=r()-.5,j3=r(),d=right?1:-1,S=s*Math.max(w,h*.78),im=fishSp[sp][bl?1:0],H=im.height,
-  X=(fx+j1*.08+d*(.045*Math.sin(t*.55+j3*6)+dx))*w,Y=(fy+j2*.06+.022*Math.sin(t*.8+j3*9))*h,A=rot+j2*.16+.08*Math.sin(t*.9+j3*5),sp2=5+j3*3;
-  q.clearRect(0,0,500,460);for(let i=0;i<480;i+=8){const a=Math.pow(Math.max(0,i-150)/330,1.5)*20;q.drawImage(im,i,0,8,H,i+10,30+Math.sin(t*sp2-i*.014)*a,8.7,H)}
-  x.save();x.translate(X,Y);if(right)x.scale(-1,1);x.rotate(A);x.scale(sq*(1-.07*(1+Math.sin(t*.7+j3*8))),1);x.drawImage(tmp,0,0,500,H+60,-S/2,-S*(H+60)/1000,S,S*(H+60)/500);x.restore()}
+function oneFish(x,w,h,t,f,i,k,dx,ghost){const tmp=oneFish.c||(oneFish.c=mk(520,420)),q=tmp.getContext('2d'),[sp,fx,fy,s,right,rot,dep,sq=1,bend=0]=f,r=rng(k*31+i*7+fishSeed),j1=r()-.5,j2=r()-.5,j3=r(),d=right?1:-1,im=IMG['sw-'+SWIM[sp]+'fmn'[dep]],B=Math.sqrt(w*h),S=s*B,
+  X=(fx+j1*.05+d*(.03*Math.sin(t*.5+j3*6)+dx))*w,Y=(fy+j2*.04+.014*Math.sin(t*.8+j3*9))*h,A=rot+j2*.1+.05*Math.sin(t*.9+j3*5),W=dep==1?440:im.width*1.6|0,H=im.height*W/im.width,beat=t*(4.5+j3*3)+j3*9;
+  q.clearRect(0,0,520,420);q.imageSmoothingQuality='high';const n=dep==2?1:W>>2,u=k=>{const p=k/n,a=Math.max(0,p-.45)/.55;return p*W-a*a*W*.075*(1+Math.sin(beat))};let a=30;
+  for(let i=0;i<n;i++){const e=30+Math.round(u(i+1)),p=i/n,y=90+Math.pow(Math.max(0,p-.35)/.65,2)*Math.sin(beat-p*2.4)*9+bend*W*((p-.5)*(p-.5)*4-.3);if(e>a)q.drawImage(im,im.width*i/n,0,im.width/n,im.height,a,y,e-a,H);a=e}
+  x.save();x.translate(X,Y);if(right)x.scale(-1,1);x.rotate(A);x.scale(sq*(1-.05*(1+Math.sin(t*.6+j3*8))),1);x.globalAlpha=dep==2?.78:dep?.95:ghost?.5:.9;x.imageSmoothingQuality='high';const z=S/W;x.drawImage(tmp,-(W/2+30)*z,-(H/2+90)*z,520*z,420*z);x.restore()}
 const ease=p=>1-Math.pow(1-clamp(p,0,1),3);
-/* k: arrangement to show; age: seconds since they were called in; prev: the one swimming away */
-function drawFish(x,w,h,t,k=0,age=99,prev=-1){const n=SCHOOLS.length;if(prev>=0&&age<1.8)SCHOOLS[prev%n].forEach((f,i)=>oneFish(x,w,h,t,f,i,prev,Math.pow(clamp((age-i*.06)/1.5,0,1),2)*2));SCHOOLS[k%n].forEach((f,i)=>oneFish(x,w,h,t,f,i,k,-1.7*(1-ease((age-.25-i*.13)/1.7))))}
-const school={k:0,prev:-1,at:-99,next(now){this.prev=this.k;this.k++;this.at=now},draw(x,w,h,t){drawFish(x,w,h,t,this.k,t-this.at,this.prev)}};
+/* layer 0: the ones behind you; 1: the ones in front; 2: both, when the person can't be cut out.
+   k: arrangement to show; age: seconds since they were called in; prev: the one swimming away */
+function drawFish(x,w,h,t,k=0,age=99,prev=-1,layer=2){const n=SCHOOLS.length,ok=f=>layer==2||(layer?f[6]>0:!f[6]);if(prev>=0&&age<2.2)SCHOOLS[prev%n].forEach((f,i)=>ok(f)&&oneFish(x,w,h,t,f,i,prev,Math.pow(clamp((age-i*.06)/1.9,0,1),2)*1.6,layer==2));SCHOOLS[k%n].forEach((f,i)=>ok(f)&&oneFish(x,w,h,t,f,i,k,-1.4*(1-ease((age-.2-i*.1)/1.9)),layer==2))}
+const school={k:0,prev:-1,at:-99,next(now){this.prev=this.k;this.k++;this.at=now},draw(x,w,h,t,layer){drawFish(x,w,h,t,this.k,t-this.at,this.prev,layer)}};
 /* name beads */
 function beadSticker(t){const L=[...t.toUpperCase()].slice(0,14),R=44,c=mk(L.length*R*1.9+20,130),x=c.getContext('2d'),P=['#FF8FB3','#7FB2E5','#57C7A8','#F0A63A','#A98BE0'];L.forEach((ch,i)=>{const X=54+i*R*1.9-10,Y=62+Math.sin(i*1.7)*9;if(ch==' ')return;x.save();x.shadowColor='rgba(60,40,60,.4)';x.shadowBlur=9;x.shadowOffsetY=5;const g=x.createRadialGradient(X-14,Y-16,4,X,Y,R);g.addColorStop(0,'#fff');g.addColorStop(.7,'#F7F2F3');g.addColorStop(1,'#CFC4CB');x.fillStyle=g;x.beginPath();x.arc(X,Y,R-2,0,TAU);x.fill();x.restore();x.fillStyle=/[A-Z0-9]/.test(ch)?'#37313a':P[i%5];x.font=font(46,'Quicksand',700);x.textAlign='center';x.textBaseline='middle';x.save();x.translate(X,Y+2);x.rotate(Math.sin(i*2.3)*.16);x.fillText(ch,0,0);x.restore()});return c}

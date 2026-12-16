@@ -7,3 +7,5 @@ The site is plain HTML with no build step: `index.html` plus the pictures in `im
 `source/` holds the editable parts. `build.py` joins them into `index.html`, and `render.py` makes the 3D charms with Blender.
 
 Photo credit: "Goldfish Fantail" by Pogrebnoj-Alexandroff, Wikimedia Commons, CC BY 3.0, background removed. Keep the "Photo credits" button on the home page.
+
+Also "Labidochromis caeruleus in Botanic garden in Teplice" by Chmee2, Wikimedia Commons, CC BY 3.0, background removed and recoloured.

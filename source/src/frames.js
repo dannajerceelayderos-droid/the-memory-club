@@ -1,6 +1,7 @@
 /* ---------- filters (done per pixel so they also work on iPhone) ---------- */
 const FILT={
  none:{n:'Original'},
+ flash:{n:'Studio flash',e:1.1,g:.93,c:1.14,s:1.03,lo:[5,3,5],hi:[255,252,250],glow:.07,hot:.12},
  seoul:{n:'Soft Seoul',e:1.1,g:.86,c:.94,s:.94,lo:[14,12,18],hi:[255,253,255],glow:.34},
  peach:{n:'Peach',e:1.06,g:.92,c:.98,s:1.06,lo:[26,12,14],hi:[255,246,236],glow:.22},
  milk:{n:'Milk tea',e:1.04,g:.9,c:.84,s:.72,lo:[46,36,30],hi:[255,248,236],glow:.15},
@@ -10,7 +11,7 @@ const FILT={
  seventies:{n:'Faded 70s',e:1.05,g:.95,c:.88,s:.84,lo:[52,30,26],hi:[255,238,200],grain:.32,vig:.25,leak:.5},
  throwaway:{n:'Disposable',e:1.08,g:1.02,c:1.18,s:1.16,lo:[14,16,28],hi:[255,246,222],grain:.35,vig:.45,hot:.25},
  digi:{n:'Digicam 2003',e:1.14,g:.96,c:1.2,s:1.12,lo:[4,10,30],hi:[246,252,255],grain:.2,hot:.35},
- aqua:{n:'Aquarium',e:.92,g:1.06,c:1.12,s:.72,lo:[2,16,30],hi:[214,242,246],vig:.75,glow:.14},
+ aqua:{n:'Aquarium',e:1.12,g:.99,c:1.14,s:.95,lo:[2,9,10],hi:[255,247,233],glow:.16,vig:.5,grain:.14,water:1},
  lilac:{n:'Lilac dream',e:1.06,g:.9,c:.92,s:.86,lo:[44,22,70],hi:[255,238,252],glow:.4}};
 const lutC={};
 function lut(id,k){const key=id+k;if(lutC[key])return lutC[key];const f=FILT[id],o=[0,1,2].map(ch=>{const a=new Uint8ClampedArray(256);for(let i=0;i<256;i++){let v=clamp(i/255*f.e,0,1);v=Math.pow(v,f.g);v=clamp((v-.5)*f.c+.5,0,1);a[i]=i*(1-k)+(f.lo[ch]+(f.hi[ch]-f.lo[ch])*v)*k}return a});return lutC[key]=o}
@@ -18,11 +19,20 @@ let GR;function grainTile(){if(GR)return GR;GR=mk(256,256);const x=GR.getContext
 const tones=(x,w,h,id,k)=>{const f=FILT[id];if(!f.lo)return;const im=x.getImageData(0,0,w,h),d=im.data,[R,G,B]=lut(id,k),s=1+(f.s-1)*k;
   for(let i=0,n=d.length;i<n;i+=4){const r=d[i],g=d[i+1],b=d[i+2],l=.3*r+.59*g+.11*b;let a=l+(r-l)*s,c=l+(g-l)*s,e=l+(b-l)*s;d[i]=R[a<0?0:a>255?255:a|0];d[i+1]=G[c<0?0:c>255?255:c|0];d[i+2]=B[e<0?0:e>255?255:e|0]}x.putImageData(im,0,0)};
 const sm=[];
-function develop(x,w,h,id,k,live){const f=FILT[id];if(!f.lo||k<=0)return;tones(x,w,h,id,k);
+/* light rippling through the surface, then dust and bubbles in the water */
+const wc=[];
+function ripples(x,w,h,k,t){const W=Math.min(420,w|0),H=Math.max(2,W*h/w|0),c=wc[0]||(wc[0]=mk(1,1)),q=c.getContext('2d');c.width=W;c.height=H;const tile=(s,dx,dy,a,op)=>{q.save();q.globalCompositeOperation=op;q.globalAlpha=a;q.scale(W*s/256,W*s/256*.72);q.translate(-((dx%256)+256)%256,-((dy%256)+256)%256);q.fillStyle=q.createPattern(IMG.caustic,'repeat');q.fillRect(0,0,256+256/s,(256+256/s)*3);q.restore()};
+  tile(.5,t*9,t*5,1,'source-over');tile(.34,-t*11+90,t*6+40,.75,'lighten');q.globalCompositeOperation='multiply';const g=q.createLinearGradient(0,0,W*.12,H);g.addColorStop(0,'#fff');g.addColorStop(.34,'#8a8a8a');g.addColorStop(.62,'#1c1c1c');g.addColorStop(1,'#000');q.fillStyle=g;q.fillRect(0,0,W,H);
+  const X=W*(.5+.16*Math.sin(t*.21+1)),b=q.createRadialGradient(X,H*.16,0,X,H*.16,W*.52);b.addColorStop(0,'#fff');b.addColorStop(1,'#1a1a1a');q.fillStyle=b;q.fillRect(0,0,W,H);
+  x.save();x.imageSmoothingQuality='high';x.globalCompositeOperation='color-dodge';x.globalAlpha=.6*k;x.drawImage(c,0,0,w,h);x.restore()}
+function motes(x,w,h,k,t){const r=rng(17+(t/60|0)),B=Math.sqrt(w*h);x.save();x.globalCompositeOperation='screen';for(let i=0;i<46;i++){const X=r()*w+Math.sin(t*.4+i)*w*.004,Y=((r()*h-t*h*.006*(1+i%3))%h+h)%h,s=B*(.0008+r()*r()*.0024);x.globalAlpha=k*(.18+r()*.5);x.fillStyle='#DFF3EC';x.beginPath();x.ellipse(X,Y,s*(1+r()),s,r()*3,0,TAU);x.fill()}
+  for(let i=0;i<9;i++){const a=r(),X=(a<.5?a*.5:.75+(a-.5)*.5)*w,Y=((r()*h-t*h*.02)%h+h)%h,s=B*(.004+r()*.009),g=x.createRadialGradient(X,Y,s*.2,X,Y,s);g.addColorStop(0,'rgba(225,245,240,.16)');g.addColorStop(.75,'rgba(225,245,240,.3)');g.addColorStop(1,'rgba(225,245,240,0)');x.globalAlpha=k*.8;x.fillStyle=g;x.beginPath();x.arc(X,Y,s,0,TAU);x.fill()}x.restore()}
+function develop(x,w,h,id,k,live,t=7){const f=FILT[id];if(!f.lo||k<=0)return;if(f.water){x.save();x.globalCompositeOperation='multiply';x.globalAlpha=k;const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#c9d2c8');g.addColorStop(.5,'#b9c0b8');g.addColorStop(1,'#8f9a96');x.fillStyle=g;x.fillRect(0,0,w,h);x.restore();ripples(x,w,h,k,t)}tones(x,w,h,id,k);
   if(f.glow){const a=sm[0]||(sm[0]=mk(1,1)),q=a.getContext('2d');a.width=Math.max(8,w/14|0);a.height=Math.max(8,h/14|0);q.imageSmoothingQuality='high';q.drawImage(x.canvas,0,0,w,h,0,0,a.width,a.height);x.save();x.imageSmoothingQuality='high';x.globalCompositeOperation='screen';x.globalAlpha=f.glow*k*.55;x.drawImage(a,0,0,w,h);x.globalCompositeOperation='soft-light';x.globalAlpha=f.glow*k;x.drawImage(a,0,0,w,h);x.restore()}
   if(f.hot){const g=x.createRadialGradient(w/2,h*.42,0,w/2,h*.42,Math.max(w,h)*.5);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(255,255,255,0)');x.save();x.globalCompositeOperation='soft-light';x.globalAlpha=f.hot*k;x.fillStyle=g;x.fillRect(0,0,w,h);x.restore()}
   if(f.leak){const g=x.createLinearGradient(0,0,w*.5,h*.3);g.addColorStop(0,'rgba(255,120,40,.8)');g.addColorStop(1,'rgba(255,80,60,0)');x.save();x.globalCompositeOperation='screen';x.globalAlpha=f.leak*k;x.fillStyle=g;x.fillRect(0,0,w,h);x.restore()}
   if(f.vig){const g=x.createRadialGradient(w/2,h*.46,Math.min(w,h)*.34,w/2,h/2,Math.hypot(w,h)*.56);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,1)');x.save();x.globalAlpha=f.vig*k;x.fillStyle=g;x.fillRect(0,0,w,h);x.restore()}
+  if(f.water)motes(x,w,h,k,t);
   if(f.grain){x.save();x.globalCompositeOperation='overlay';x.globalAlpha=f.grain*k*.55;const z=Math.max(.6,w/560);x.scale(z,z);x.translate(-(live?Math.random()*200:0),-(live?Math.random()*200:0));x.fillStyle=x.createPattern(grainTile(),'repeat');x.fillRect(0,0,w/z+256,h/z+256);x.restore()}}
 
 /* ---------- layouts: print pixels at 300 per inch ---------- */
@@ -87,7 +97,7 @@ function metrics(st){const L=LAY[st.lay],F=FR[st.fr];if(st.lay=='card')return{L,
 const cover=(x,im,X,Y,w,h,p)=>{const iw=im.width,ih=im.height,z=(p&&p.z||1),s=Math.max(w/iw,h/ih)*z,sw=w/s,sh=h/s,ox=clamp((iw-sw)*(.5+(p?.x||0)),0,iw-sw),oy=clamp((ih-sh)*(.5+(p?.y||0)),0,ih-sh);x.drawImage(im,ox,oy,sw,sh,X,Y,w,h)};
 const devC=new Map();
 function photo(shot,w,h,st,k){w=Math.round(w*k);h=Math.round(h*k);const key=[shot.id,w,h,st.fx,st.amt,shot.z||1,shot.x||0,shot.y||0,st.fish].join();let c=devC.get(key);if(c){devC.delete(key);devC.set(key,c);return c}
-  c=mk(w,h);const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';cover(x,shot.im,0,0,w,h,shot);const mono=FILT[st.fx].s===0;if(shot.over&&st.fish&&mono)cover(x,shot.over,0,0,w,h,shot);develop(x,w,h,st.fx,st.amt);if(shot.over&&st.fish&&!mono)cover(x,shot.over,0,0,w,h,shot);
+  c=mk(w,h);const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';cover(x,shot.im,0,0,w,h,shot);if(shot.over&&st.fish)cover(x,shot.over,0,0,w,h,shot);develop(x,w,h,st.fx,st.amt,false,shot.t??(shot.id*7.3)%60);
   devC.set(key,c);if(devC.size>70)devC.delete(devC.keys().next().value);return c}
 const fit=(x,t,f,px,max,w)=>{do{x.font=font(px,f,w);if(x.measureText(t).width<=max)break;px*=.94}while(px>8);return px};
 
