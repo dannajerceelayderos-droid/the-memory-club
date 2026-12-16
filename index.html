@@ -71,8 +71,8 @@ h1,h2,p{margin:0}[hidden]{display:none!important}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;border-radius:12px;z-index:3}
 #count{position:absolute;font:400 min(34vh,40vw)/1 var(--sign),var(--ui);color:#fff;-webkit-text-stroke:12px #F28BA9;paint-order:stroke fill;pointer-events:none;z-index:2}
 #cue{position:absolute;bottom:16px;background:var(--btn);color:var(--bi);font-weight:700;font-size:19px;padding:8px 18px;border-radius:12px;z-index:2;max-width:92%;text-align:center}
-#ask{position:absolute;z-index:4;background:var(--panel);color:var(--pi);padding:22px;border-radius:18px;max-width:min(400px,96%);box-shadow:0 12px 40px #0007;display:grid;gap:12px}
-#ask h3{margin:0;font-size:21px;line-height:1.15}#ask .row{gap:8px}
+#ask,#more{position:absolute;z-index:4;background:var(--panel);color:var(--pi);padding:22px;border-radius:18px;max-width:min(400px,96%);box-shadow:0 12px 40px #0007;display:grid;gap:12px}
+#ask h3,#more h3{margin:0;font-size:21px;line-height:1.15}#ask .row,#more .row{gap:8px}
 .deck{display:flex;gap:16px;align-items:center;justify-content:space-between}
 .tray{display:flex;gap:8px;flex:1;overflow-x:auto;padding:3px}
 .tray i{flex:none;width:56px;height:56px;border-radius:8px;background:#fffc;border:2px dashed #E7AFC1;display:block;background-size:cover;background-position:center}
@@ -180,6 +180,7 @@ dialog{border:0;border-radius:22px;padding:0;background:var(--panel);color:var(-
     <div class="left">
       <div class="screen" id="screen"><img class="g1" src="img/heart.webp" alt=""><img class="g2" src="img/gflower.webp" alt=""><img class="g3" src="img/gstar.webp" alt=""><img class="g4" src="img/button.webp" alt=""><div class="glass"><canvas id="view" width="640" height="480"></canvas><div id="flash"></div><div id="count" hidden aria-live="assertive"></div><div id="cue" hidden></div>
         <div id="ask" hidden><h3 id="askT"></h3><p id="askP"></p><div class="row"><button class="btn main" id="askTry">Turn on camera</button><button class="btn" id="askUp">Use my photos</button><button class="btn" id="askCat">Try it with the cat</button></div></div>
+        <div id="more" class="askbox" hidden role="status"><h3 id="moreT"></h3><p id="moreP"></p><div class="row"><button class="btn main" id="moreUp">Add more photos</button><button class="btn" id="moreCam">Take the rest</button><button class="btn" id="moreRep">Repeat to fill</button><button class="btn" id="moreNo">Start over</button></div></div>
       </div></div>
       <div class="deck"><div class="tray" id="tray"></div><button id="go">Start</button>
         <div class="tools"><button class="btn" id="flip">Flip</button><button class="btn" id="mirror">Mirror</button><button class="btn" id="upload">Upload</button></div></div>
@@ -573,16 +574,18 @@ function thumb(s){const c=mk(150,150),x=c.getContext('2d',{willReadFrequently:tr
 const need=()=>retake>=0?1:count(S.lay)+(cfg.extra&&count(S.lay)>1?2:0);
 let taken=[],stopIt=false;
 function tray(){$('#tray').innerHTML=[...Array(need()).keys()].map(i=>`<i class="${taken[i]?'on':''}" ${taken[i]?`style="background-image:url(${taken[i].th})"`:''}></i>`).join('');$('#go').textContent=busy?'Stop':retake>=0?'Retake':'Start'}
-async function shoot(){if(busy){stopIt=true;return}if(cfg.src=='cam'&&!stream)return startCam();busy=true;stopIt=false;taken=[];ac();tray();const n=need(),C=$('#count'),cue=$('#cue'),off=Math.random()*9|0;$('#ask').hidden=true;
- for(let i=0;i<n&&!stopIt;i++){cat=(i*1+1)%9;if(i&&cfg.fish)school.next(clock());cue.hidden=false;cue.textContent=CUES[(off+i)%9];
+async function shoot(){if(busy){stopIt=true;return}if(cfg.src=='cam'&&!stream)return startCam();busy=true;stopIt=false;$('#more').hidden=true;ac();tray();const n=need(),C=$('#count'),cue=$('#cue'),off=Math.random()*9|0;$('#ask').hidden=true;
+ for(let i=taken.length;i<n&&!stopIt;i++){cat=(i*1+1)%9;if(i&&cfg.fish)school.next(clock());cue.hidden=false;cue.textContent=CUES[(off+i)%9];
   for(let k=cfg.timer;k>0&&!stopIt;k--){C.hidden=false;C.textContent=k;beep(k==1?1180:880);await wait(1000)}C.hidden=true;if(stopIt)break;
   $('#screen').classList.add('flash');const f=$('#flash');f.style.opacity=1;await wait(70);taken.push(await capture());shutter();f.animate([{opacity:1},{opacity:0}],{duration:420});f.style.opacity=0;$('#screen').classList.remove('flash');tray();await wait(650)}
- cue.hidden=true;C.hidden=true;busy=false;if(stopIt){taken=[];tray();return}finish(taken)}
-function finish(list){if(retake<0)pool=[];pool.push(...list);const n=count(S.lay);let first=true;if(retake>=0){S.shots[retake]=list[0];slot=retake;retake=-1;first=false}else{S.shots=list.slice(0,n);S.items=[];S.pen=[];S.fish=true;board.sel=null;slot=0}
+ cue.hidden=true;C.hidden=true;busy=false;if(stopIt){taken=[];tray();return}finish([...taken])}
+function finish(list){if(retake<0)pool=[];pool.push(...new Set(list));const n=count(S.lay);let first=true;if(retake>=0){S.shots[retake]=list[0];slot=retake;retake=-1;first=false}else{S.shots=list.slice(0,n);S.items=[];S.pen=[];S.fish=true;board.sel=null;slot=0}
  taken=[];hold=null;tab=first?(pool.length>n&&cfg.extra?'Photos':'Frame'):'Photos';go('desk');desk(first)}
 async function files(fl){const L=[...fl].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic)$/i.test(f.name));if(!L.length)return;const out=[];for(const f of L){try{const u=URL.createObjectURL(f),i=new Image();i.src=u;await i.decode();const k=Math.min(1,1500/Math.max(i.naturalWidth,i.naturalHeight)),c=mk(i.naturalWidth*k,i.naturalHeight*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);const s={id:uid++,im:c};if(cfg.fish){s.over=mk(c.width,c.height);const a=metrics(S),r=a.w/a.h,w=Math.min(c.width,c.height*r),h=w/r,o=s.over.getContext('2d');o.translate((c.width-w)/2,(c.height-h)/2);drawFish(o,w,h,4+out.length*2.3,out.length+fishSeed%8)}out.push(thumb(s))}catch(e){toast(`${f.name} couldn’t be opened. Try a JPG or PNG.`)}}
- if(!out.length)return;if(app.dataset.view=='desk'){pool.push(...out);S.shots[slot]=out[0];redraw();pane();return}
- const n=count(S.lay),all=[...out];while(all.length<n)all.push(out[all.length%out.length]);finish(retake>=0?[out[0]]:all)}
+ if(!out.length)return;if(app.dataset.view=='desk'){pool.push(...out);const n=count(S.lay);out.slice(0,n).forEach((q,i)=>S.shots[(slot+i)%n]=q);if(n>1)slot=(slot+Math.min(out.length,n))%n;redraw();pane();toast(out.length>1?`${out.length} photos added`:n>1?`Photo added. Spot ${slot+1} is next.`:'Photo added');return}
+ if(retake>=0)return finish([out[0]]);taken.push(...out);tray();if(taken.length>=count(S.lay))finish([...taken]);else more()}
+/* some spots still empty: add more, shoot the rest, or repeat on purpose */
+function more(){const n=count(S.lay),k=taken.length,left=n-k;$('#ask').hidden=true;$('#moreT').textContent=`${k} of ${n} photos added`;$('#moreP').textContent=`${left} more to fill ${n==4&&S.lay=='strip4'||S.lay=='strip3'?'your strip':'your page'}. You can pick several at once.`;$('#moreUp').textContent=left>1?'Add more photos':'Add one more';$('#moreCam').textContent=left>1?'Take the rest':'Take the last one';$('#moreCam').hidden=!(stream||cfg.src=='cat');$('#more').hidden=false}
 
 /* ---------- options inside the booth ---------- */
 const layIcon=l=>{const L=LAY[l],w=L.W/30,h=L.H/30,X=(62-w)/2,Y=(62-h)/2;let o=`<rect x="${X}" y="${Y}" width="${w}" height="${h}" rx="2" fill="#fff" stroke="#555" stroke-width="1.5"/>`;const p=l=='full'?0:3,g=2,b=l=='full'?0:l=='instant'?10:6,a=(w-2*p-(L.c-1)*g)/L.c,c=(h-p-b-(L.r-1)*g)/L.r;for(let j=0;j<L.r;j++)for(let i=0;i<L.c;i++)o+=`<rect x="${X+p+i*(a+g)}" y="${Y+p+j*(c+g)}" width="${a}" height="${c}" fill="#7d8796"/>`;return`<svg viewBox="0 0 62 62" aria-hidden="true">${o}</svg>`};
@@ -596,7 +599,7 @@ function opts(){const o=$('#opts'),sc=o.scrollTop;o.innerHTML=`<div><h3>Filter</
  ${cams.length>1?`<div><h3>Camera</h3><select id="ocam" aria-label="Camera">${cams.map((c,i)=>`<option value="${esc(c.deviceId)}" ${stream?.getVideoTracks()[0].getSettings().deviceId==c.deviceId?'selected':''}>${esc(c.label||'Camera '+(i+1))}</option>`).join('')}</select></div>`:''}`;
  fxThumbs(o);$$('[data-back] canvas',o).forEach(c=>{const b=c.parentElement.dataset.back,x=c.getContext('2d');if(b=='none'){x.fillStyle='#E8DCCB';x.fillRect(0,0,88,66);x.fillStyle='#A9C6DD';x.fillRect(12,10,24,24);x.strokeStyle='#fff';x.lineWidth=2;x.strokeRect(12,10,24,24);x.fillStyle='#B98457';x.fillRect(52,36,28,30)}else paintBack(x,b,88,66,2);drawSitters(x,88,66,0,0,['bear'])});
  o.scrollTop=sc;$('#flip').hidden=!(cams.length>1);$('#mirror').setAttribute('aria-pressed',cfg.mirror);$('#mirror').hidden=cfg.src=='cat';tray()}
-$('#opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy)return;const d=b.dataset;if(d.fx)S.fx=d.fx;else if(d.lay)S.lay=d.lay;else if(d.timer)cfg.timer=+d.timer;else if(d.back){cfg.back=d.back;if(d.back!='none'&&cfg.src=='cam'){if(segState=='bad'){cfg.back='none';toast('Backdrops aren’t available on this device.')}else loadSeg()}}const r=b.parentElement.scrollLeft,idx=$$('.tiles',e.currentTarget).indexOf(b.parentElement);opts();if(idx>=0)$$('.tiles')[idx]&&($$('.tiles',$('#opts'))[idx].scrollLeft=r);$(`#opts [aria-pressed=true][data-${Object.keys(d)[0]}]`)?.focus({preventScroll:true})});
+$('#opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy)return;const d=b.dataset;if(d.fx)S.fx=d.fx;else if(d.lay){S.lay=d.lay;if(taken.length){if(taken.length>=count(S.lay))return finish([...taken]);more()}}else if(d.timer)cfg.timer=+d.timer;else if(d.back){cfg.back=d.back;if(d.back!='none'&&cfg.src=='cam'){if(segState=='bad'){cfg.back='none';toast('Backdrops aren’t available on this device.')}else loadSeg()}}const r=b.parentElement.scrollLeft,idx=$$('.tiles',e.currentTarget).indexOf(b.parentElement);opts();if(idx>=0)$$('.tiles')[idx]&&($$('.tiles',$('#opts'))[idx].scrollLeft=r);$(`#opts [aria-pressed=true][data-${Object.keys(d)[0]}]`)?.focus({preventScroll:true})});
 $('#opts').addEventListener('change',e=>{if(e.target.id=='ofish')cfg.fish=e.target.checked;if(e.target.id=='oextra'){cfg.extra=e.target.checked;tray()}if(e.target.id=='ocam'){cfg.dev=e.target.value;startCam()}});
 
 /* ---------- movable things: stickers on the strip, things on the fridge ---------- */
@@ -736,7 +739,7 @@ $('#doPrint').onclick=async()=>{const b=$('#doPrint');b.disabled=true;const u=UR
 /* ---------- moving between rooms ---------- */
 function go(v){app.dataset.view=v;if(v!='inside')stopCam();scrollTo(0,0);window.__view=v}
 function fill(){const n=count(S.lay);for(let i=0;i<n;i++)S.shots[i]=S.shots[i]||pool.find(q=>!S.shots.includes(q))||pool[i%pool.length];slot=Math.min(slot,n-1)}
-let hold=null;function enter(){go('inside');$('#toStrip').hidden=!hold;$('#boothName').hidden=!!hold&&innerWidth<600;taken=[];opts();fitView();tick();if(cfg.src=='cat')$('#ask').hidden=true;else startCam()}
+let hold=null;function enter(){$('#more').hidden=true;go('inside');$('#toStrip').hidden=!hold;$('#boothName').hidden=!!hold&&innerWidth<600;taken=[];opts();fitView();tick();if(cfg.src=='cat')$('#ask').hidden=true;else startCam()}
 $('#pick').onclick=e=>{const b=e.target.closest('button');if(b){setBooth(b.dataset.k);beep(620,.07,.05);$('#mcard').animate([{transform:'rotate(-7deg) scale(.96)'},{transform:'rotate(-2deg)'}],{duration:260,easing:'ease-out'})}};
 const inn=async()=>{if(inn.b)return;inn.b=1;ac();hiss(.12,.3,3200);$('#outside').classList.add('going');if(!matchMedia('(prefers-reduced-motion:reduce)').matches)await wait(480);$('#outside').classList.remove('going');inn.b=0;cfg.src=='cat'&&(cfg.src='cam');retake=-1;hold=null;enter()};
 $('#enter').onclick=inn;$('#cred').onclick=()=>$('#cd').showModal();$('#cdx').onclick=()=>$('#cd').close();$('#mcard').onclick=inn;
@@ -744,7 +747,7 @@ $('#leave').onclick=()=>{stopIt=true;hold=null;go('outside')};
 $('#again').onclick=()=>{retake=-1;hold={lay:S.lay,fx:S.fx};enter()};$('#toStrip').onclick=()=>{stopIt=true;retake=-1;Object.assign(S,hold);hold=null;go('desk');desk()};$('#go').onclick=shoot;
 $('#flip').onclick=()=>{if(busy)return;if(matchMedia('(pointer:coarse)').matches){cfg.dev='';cfg.facing=cfg.facing=='user'?'environment':'user'}else{const c=stream?.getVideoTracks()[0].getSettings().deviceId,i=cams.findIndex(q=>q.deviceId==c);cfg.dev=cams[(i+1)%cams.length].deviceId}startCam()};
 $('#mirror').onclick=()=>{cfg.mirror=!cfg.mirror;$('#mirror').setAttribute('aria-pressed',cfg.mirror)};
-$('#upload').onclick=$('#askUp').onclick=()=>$('#file').click();$('#askTry').onclick=startCam;$('#askCat').onclick=()=>{stopCam();cfg.src='cat';$('#ask').hidden=true;opts()};
+$('#upload').onclick=$('#askUp').onclick=$('#moreUp').onclick=()=>{if(!busy)$('#file').click()};$('#moreCam').onclick=shoot;$('#moreRep').onclick=()=>{const n=count(S.lay),u=[...taken],a=[...u];while(a.length<n)a.push(u[a.length%u.length]);pool=[];finish(a)};$('#moreNo').onclick=()=>{taken=[];$('#more').hidden=true;tray();if(!stream&&cfg.src!='cat')startCam()};$('#askTry').onclick=startCam;$('#askCat').onclick=()=>{stopCam();cfg.src='cat';$('#ask').hidden=true;opts()};
 $('#file').onchange=e=>{files(e.target.files).then(()=>e.target.value='')};
 $('#snd').onclick=e=>{cfg.snd=!cfg.snd;e.target.textContent=cfg.snd?'Sound on':'Sound off';e.target.setAttribute('aria-pressed',cfg.snd)};
 $('#save').onclick=()=>save(renderAll(S,1),`memory-club-${stamped()}.png`);$('#print').onclick=()=>openPrint(renderAll(S,1),LAY[S.lay].W,LAY[S.lay].H);
